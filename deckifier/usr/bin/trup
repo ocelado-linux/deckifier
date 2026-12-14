@@ -70,6 +70,14 @@ monitor_progress() {
 
 run_update() {
     echo "0%" >&3
+    # System extensions (systemd-sysext, e.g. Epic's easyanticheat_eos)
+    # merged over /usr make transactional-update discard the new snapshot
+    # (boo#1232614): unmerge them for the update, merge them back after.
+    local sysext_merged=
+    if findmnt -n -t overlay /usr >/dev/null 2>&1; then
+        sysext_merged=1
+        systemd-sysext unmerge || true
+    fi
     # Run the transactional-update command and redirect output to the log file
     transactional-update -c dup &
     pid=$!
@@ -79,11 +87,8 @@ run_update() {
     mon_pid=$!
 
     # Wait for the transactional-update command to finish; don't let a non‑zero exit kill the script
-    if ! wait $pid; then
-        tu_status=$?
-    else
-        tu_status=0
-    fi
+    wait $pid && tu_status=0 || tu_status=$?
+    [ -n "$sysext_merged" ] && { systemd-sysext merge || true; }
 
     kill $mon_pid || true
     # workaround to kill the tail process that is started in a subshell
