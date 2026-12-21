@@ -70,16 +70,21 @@ monitor_progress() {
 
 run_update() {
     echo "0%" >&3
-    # System extensions (systemd-sysext, e.g. Epic's easyanticheat_eos)
-    # merged over /usr make transactional-update discard the new snapshot
-    # (boo#1232614): unmerge them for the update, merge them back after.
+    # ocelado-update wraps transactional-update: it unmerges the system
+    # extensions (systemd-sysext, e.g. Epic's easyanticheat_eos) that would
+    # otherwise make it discard the new snapshot (boo#1232614), and builds on
+    # a snapshot that is still waiting for a reboot instead of dropping it.
     local sysext_merged=
-    if findmnt -n -t overlay /usr >/dev/null 2>&1; then
-        sysext_merged=1
-        systemd-sysext unmerge || true
+    if [ -x /usr/sbin/ocelado-update ]; then
+        /usr/sbin/ocelado-update dup &
+    else
+        # Ocelado is not installed (plain openSUSE?): do the unmerge here
+        if findmnt -n -t overlay /usr >/dev/null 2>&1; then
+            sysext_merged=1
+            systemd-sysext unmerge || true
+        fi
+        transactional-update -c dup &
     fi
-    # Run the transactional-update command and redirect output to the log file
-    transactional-update -c dup &
     pid=$!
     
     # Start the monitor_progress function in the background
