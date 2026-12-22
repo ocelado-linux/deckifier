@@ -1,0 +1,20 @@
+#!/bin/bash
+# What irori-session runs inside the compositor (IRORI_BIN): the volume keys
+# service, then Irori.
+#
+# KWin alone does nothing with the volume and mute keys: in Plasma a KDED
+# module of plasma-pa handles them. Start KDED with only that module; it ends
+# with the compositor.
+if [ -x /usr/bin/kded6 ] && ! pgrep -u "$UID" -x kded6 >/dev/null; then
+    conf="${XDG_RUNTIME_DIR:-/tmp}/ocelado-irori-kded"
+    if mkdir -p "$conf"; then
+        for module in /usr/lib64/qt6/plugins/kf6/kded/*.so; do
+            module="$(basename "$module" .so)"
+            [ "$module" = audioshortcutsservice ] \
+                || printf '[Module-%s]\nautoload=false\n\n' "$module"
+        done > "$conf/kded5rc"   # the name KDED 6 reads
+        XDG_CONFIG_DIRS="$conf:${XDG_CONFIG_DIRS:-/etc/xdg}" \
+            /usr/bin/kded6 >/dev/null 2>&1 </dev/null &
+    fi
+fi
+exec /usr/bin/irori "$@"

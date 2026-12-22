@@ -6,4 +6,6 @@
 # it back to Game Mode, and so does every boot (steamos-startup).
 /usr/bin/steamos-session-select plasma --no-logout \
     || echo "$0: !! could not set Desktop Mode as the next session" >&2
+# volume keys + Irori
+export IRORI_BIN="${IRORI_BIN:-/usr/libexec/ocelado/irori-client}"
 exec /usr/bin/irori-session
