@@ -15,7 +15,7 @@ IRORI="ocelado-irori-session.desktop"
 choice="$(sed -n 's/^GAME_MODE=//p' "$CONF" 2>/dev/null | tail -n1 || true)"
 client=steam
 # never pick a session that is not installed: SDDM would not log in
-if [[ "$choice" != steam && -e "$SESSIONS/$IRORI" ]]; then
+if [[ -e "$SESSIONS/$IRORI" ]] && [[ "$choice" != steam || ! -e "$SESSIONS/$STEAM" ]]; then
     client=irori
 fi
 
@@ -28,6 +28,11 @@ case "${1:-}" in
         if [[ "$1" == irori && ! -e "$SESSIONS/$IRORI" ]]; then
             echo "Irori's Game Mode is not installed. Install it with:" >&2
             echo "  sudo ocelado-update pkg install deckifier-session-irori" >&2
+            exit 1
+        fi
+        if [[ "$1" == steam && ! -e "$SESSIONS/$STEAM" ]]; then
+            echo "Steam's Game Mode is not installed (this is the Irori edition). Install it with:" >&2
+            echo "  sudo ocelado-update pkg install patterns-ogc-handheld-gamemode" >&2
             exit 1
         fi
         [[ $EUID -eq 0 ]] || exec sudo "$0" "$1"
