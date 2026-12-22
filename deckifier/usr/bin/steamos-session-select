@@ -14,7 +14,8 @@ die() { echo "!! $*" >&2; exit 1; }
 session="${1:-gamescope}"
 case "$session" in
     gamescope)
-        target="gamescope-session-steam.desktop" ;;
+        # Steam or Irori (ocelado-gamemode)
+        target="$(/usr/bin/ocelado-gamemode --session)" ;;
     plasma|desktop)
         target="plasmawayland-session-oneshot.desktop" ;;
     plasma-persistent|plasma-wayland-persistent|plasma-x11-persistent)

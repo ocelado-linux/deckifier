@@ -1,0 +1,9 @@
+#!/bin/bash
+# Game Mode with Irori's Big Picture instead of Steam.
+# Leaving it goes to Desktop Mode, like "Switch to Desktop" in Steam: the
+# next autologin is set to the one-shot desktop before starting, so it also
+# works if Irori cannot start or crashes (no login loop). Desktop Mode sets
+# it back to Game Mode, and so does every boot (steamos-startup).
+/usr/bin/steamos-session-select plasma --no-logout \
+    || echo "$0: !! could not set Desktop Mode as the next session" >&2
+exec /usr/bin/irori-session

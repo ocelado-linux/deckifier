@@ -9,7 +9,7 @@ CONF="$CONF_DIR/zz-steamos-autologin.conf"
 
 target="${1:-}"
 case "$target" in
-    gamescope-session-steam.desktop|plasmawayland-session-oneshot.desktop|plasmawayland.desktop) ;;
+    gamescope-session-steam.desktop|ocelado-irori-session.desktop|plasmawayland-session-oneshot.desktop|plasmawayland.desktop) ;;
     *) echo "Session not allowed: '$target'" >&2; exit 1 ;;
 esac
 

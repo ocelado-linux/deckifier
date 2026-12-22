@@ -9,16 +9,29 @@ BOOT_CONF="/etc/ogc-handheld/boot-session.conf"
 BOOT_SESSION=last
 [ -r "$BOOT_CONF" ] && . "$BOOT_CONF"
 
+# Steam or Irori (ocelado-gamemode)
+game_session="$(/usr/bin/ocelado-gamemode --session 2>/dev/null)"
+[ -n "$game_session" ] || game_session="gamescope-session-steam.desktop"
+
+# Power button: in Steam steamos-powerbuttond handles it and logind ignores it
+# (power_off.conf). Nothing does in the Irori session, so logind suspends;
+# Plasma inhibits logind and keeps handling the button itself.
+if [ "$game_session" = "ocelado-irori-session.desktop" ]; then
+    mkdir -p /run/systemd/logind.conf.d
+    printf '[Login]\nHandlePowerKey=suspend\n' > /run/systemd/logind.conf.d/zz-ocelado-irori.conf
+    systemctl --no-block reload systemd-logind.service || true
+fi
+
 current="$(sed -n 's/^Session=//p' "$CONF" 2>/dev/null | head -n1)"
 case "$BOOT_SESSION" in
-    gamemode|gamescope) session="gamescope-session-steam.desktop" ;;
+    gamemode|gamescope) session="$game_session" ;;
     desktop|plasma)     session="plasmawayland.desktop" ;;
     *)
         # last: keep what the previous session left. "Switch to Desktop"
         # from Game Mode is one-shot, so a reboot goes back to Game Mode.
         case "$current" in
             plasmawayland.desktop)  session="plasmawayland.desktop" ;;
-            *)                      session="gamescope-session-steam.desktop" ;;
+            *)                      session="$game_session" ;;
         esac
         ;;
 esac
